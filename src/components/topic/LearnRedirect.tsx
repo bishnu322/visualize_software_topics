@@ -10,7 +10,10 @@ import NotFound from '@/pages/NotFound'
 export function LearnRedirect() {
   const { param = '' } = useParams()
   const course = courseById(param)
-  if (course) return <Navigate to={lessonPath(lessonsByCourse(course.id)[0])} replace />
+  if (course) {
+    const first = lessonsByCourse(course.id)[0]
+    return <Navigate to={first ? lessonPath(first) : '/'} replace />
+  }
   const lesson = lessonBySlug(param)
   if (lesson) return <Navigate to={lessonPath(lesson)} replace />
   return <NotFound />

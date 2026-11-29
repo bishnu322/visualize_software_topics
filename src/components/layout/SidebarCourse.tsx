@@ -33,11 +33,12 @@ export function SidebarCourse({ course, open, onToggle, onNavigate }: Props) {
         <ChevronDown size={16} className={clsx('text-slate-400 transition-transform', open && 'rotate-180')} />
       </button>
       <div className="mx-3 mt-1 mb-1 h-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-        <div className="h-full rounded-full transition-all" style={{ width: `${(done / lessons.length) * 100}%`, background: course.color }} />
+        <div className="h-full rounded-full transition-all" style={{ width: `${lessons.length ? (done / lessons.length) * 100 : 0}%`, background: course.color }} />
       </div>
 
       {open && (
         <div className="mt-1 flex flex-col gap-0.5">
+          {lessons.length === 0 && <p className="py-1.5 pr-3 pl-5 text-sm italic text-slate-400">Topics coming soon</p>}
           {lessons.map((l, i) => {
             const isDone = completed.includes(l.slug)
             return (

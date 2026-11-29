@@ -17,6 +17,11 @@ export function CourseCurriculum({ course }: { course: Course }) {
         <span className="font-mono text-sm text-slate-500">{done}/{lessons.length} done</span>
       </div>
       <p className="mt-1 text-slate-600 dark:text-slate-400">{course.short}</p>
+      {lessons.length === 0 && (
+        <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">
+          Topics coming soon. New lessons are added one at a time.
+        </div>
+      )}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {lessons.map((l, i) => (
           <LessonCard key={l.slug} lesson={l} index={i} done={completed.includes(l.slug)} />

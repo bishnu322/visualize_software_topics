@@ -1,10 +1,10 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import {
   ArrowLeftRight, Binary, Boxes, Database, Earth, Gauge, Globe, Handshake, Inbox, Layers, Network,
-  Route, Share2, Split, Triangle, TrendingUp, Workflow, Zap, type LucideIcon,
+  Route, Router, Share2, Split, Triangle, TrendingUp, Workflow, Zap, type LucideIcon,
 } from 'lucide-react'
 
-export type CourseId = 'networks' | 'system-design'
+export type CourseId = 'networks' | 'system-design' | 'ccna'
 
 export interface Course {
   id: CourseId
@@ -29,6 +29,7 @@ export interface LessonMeta {
 export const COURSES: Course[] = [
   { id: 'networks', title: 'Computer Networks', short: 'How data actually moves: layers, addresses, switching, routing and protocols.', icon: Workflow, color: '#0ea5e9' },
   { id: 'system-design', title: 'System Design', short: 'How large systems stay fast and reliable: scaling, caching, queues and distributed data.', icon: Boxes, color: '#a855f7' },
+  { id: 'ccna', title: 'CCNA 200-301', short: 'Cisco CCNA exam prep, one topic at a time, with 2D and 3D visuals.', icon: Router, color: '#10b981' },
 ]
 
 type Def = Omit<LessonMeta, 'course' | 'Component'>
@@ -56,6 +57,10 @@ const SYSTEM_DESIGN: Def[] = [
   { slug: 'cap-consistency', title: 'CAP Theorem & Consistency', short: 'Partitions force a choice: consistency or availability.', level: 'Intermediate', minutes: 12, icon: Triangle, color: '#ec4899' },
 ]
 
+// CCNA lessons live at src/content/ccna/<slug>/lesson.mdx. Slugs MUST start with `ccna-`:
+// progress is tracked by slug alone, so e.g. `osi-model` would clash with the Networks lesson.
+const CCNA: Def[] = []
+
 // Vite needs statically analysable import paths, so collect every lesson.mdx with a glob.
 const modules = import.meta.glob<{ default: ComponentType }>('./*/*/lesson.mdx')
 
@@ -66,7 +71,7 @@ const build = (course: CourseId, defs: Def[]): LessonMeta[] =>
     return { ...d, course, Component: lazy(load) }
   })
 
-export const LESSONS: LessonMeta[] = [...build('networks', NETWORKS), ...build('system-design', SYSTEM_DESIGN)]
+export const LESSONS: LessonMeta[] = [...build('networks', NETWORKS), ...build('system-design', SYSTEM_DESIGN), ...build('ccna', CCNA)]
 
 export const lessonsByCourse = (id: CourseId) => LESSONS.filter((l) => l.course === id)
 export const findLesson = (course: string, slug: string) => LESSONS.find((l) => l.course === course && l.slug === slug)
