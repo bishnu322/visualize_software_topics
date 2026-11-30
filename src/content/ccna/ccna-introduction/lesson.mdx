@@ -1,0 +1,176 @@
+import { SampleNetwork, SymbolCard, SymbolLegend } from '@/components/lessons/ccna/introduction/NetworkSymbols'
+import { Callout } from '@/components/shared/lesson/Callout'
+import { DeepDive } from '@/components/shared/lesson/DeepDive'
+import { Quiz } from '@/components/shared/lesson/Quiz'
+
+Welcome to CCNA! Before we touch any commands, let's learn the basic words and the basic devices. For each device you'll also see its **symbol**, the small picture engineers use to draw networks.
+
+## What is a network?
+
+<SymbolCard kind="network" layer="Symbol: cloud">
+  A network is a group of things that are connected so they can share something.
+</SymbolCard>
+
+You already use many networks every day:
+
+- A **road network** connects cities so cars can travel.
+- A **phone network** connects phones so people can talk.
+- A **group of friends** is a social network: they share news with each other.
+
+So a network is simply: **things + connections + something shared**.
+
+On network diagrams, a **cloud** means "a big network we don't draw in detail", usually the **internet**.
+
+## What is a computer network?
+
+A **computer network** is two or more computers (or phones, printers, etc.) connected together, by cable or Wi-Fi, so they can **share data**.
+
+With a computer network you can:
+
+- Send messages and emails
+- Share files and printers
+- Use the internet
+- Watch videos and play online games
+
+<Callout type="analogy">
+Think of a computer network like a **postal system**. Each house has an **address**, letters are the **data**, and post offices pass the letters along until they reach the right house.
+</Callout>
+
+Computer networks come in different sizes:
+
+| Type | Full name | Size | Example |
+|---|---|---|---|
+| **LAN** | Local Area Network | Small: one home or office | Your home Wi-Fi |
+| **WAN** | Wide Area Network | Large: cities or countries | A bank connecting all its branches |
+| **Internet** | — | The whole world | Millions of networks joined together |
+
+Here is a small office computer network. **Click any device** to see what it does:
+
+<SampleNetwork />
+
+## What are a client and a server?
+
+Devices on a network usually play one of two roles: one **asks**, the other **answers**.
+
+<SymbolCard kind="client" layer="Symbol: computer">
+  A client is the device that asks for something. Your laptop, PC or phone is a client.
+</SymbolCard>
+
+<SymbolCard kind="server" layer="Symbol: tall box (tower)">
+  A server is the device that gives the answer. It stores websites, files, videos or emails and sends them to clients.
+</SymbolCard>
+
+**Example:** you open YouTube on your phone.
+
+1. Your phone (**client**) asks: "Please send me this video."
+2. YouTube's computer (**server**) answers: "Here is the video."
+
+<Callout type="analogy">
+In a restaurant, **you** are the client: you ask for food. The **waiter/kitchen** is the server: they bring it. One kitchen serves many customers, just like one server serves many clients.
+</Callout>
+
+## Router and its characteristics
+
+<SymbolCard kind="router" layer="Symbol: round disc with arrows">
+  A router connects different networks together, like your home network to the internet.
+</SymbolCard>
+
+A router is like a **traffic police officer at a junction**: it looks at where each piece of data wants to go and sends it down the right road.
+
+The router in your home connects your house (your network) to your internet provider (another network).
+
+**Characteristics of a router:**
+
+- Connects **two or more different networks**
+- Uses **IP addresses** to decide where to send data
+- Chooses the **best path** for the data
+- Keeps a list of known paths called a **routing table**
+- Works at **Layer 3** (Network layer) of the OSI model
+- Has only a **few ports**
+- Often gives devices IP addresses automatically (**DHCP**)
+
+## Switch and its characteristics
+
+<SymbolCard kind="switch" layer="Symbol: flat box with arrows">
+  A switch connects many devices inside the same network, like all the computers in one office.
+</SymbolCard>
+
+A switch is like a **receptionist in an office building**: it knows which person sits in which room and delivers each message to the right room only.
+
+**Characteristics of a switch:**
+
+- Connects devices **inside the same network (LAN)**
+- Uses **MAC addresses** (the hardware address of each device)
+- **Learns** which device is on which port and remembers it in a **MAC address table**
+- Sends data **only to the device that needs it**, not to everyone
+- Works at **Layer 2** (Data Link layer) of the OSI model
+- Has **many ports**: 8, 24 or 48
+- Cannot connect you to the internet by itself; it needs a router for that
+
+<Callout type="tip" title="Switch vs router in one line">
+**Switch** = connects devices *inside* one network. **Router** = connects *different* networks together.
+</Callout>
+
+| | Switch | Router |
+|---|---|---|
+| Connects | Devices in the same network | Different networks |
+| Uses | MAC address | IP address |
+| OSI layer | Layer 2 | Layer 3 |
+| Ports | Many | Few |
+
+## Firewall and its characteristics
+
+<SymbolCard kind="firewall" layer="Symbol: brick wall">
+  A firewall protects a network by checking traffic and blocking anything that is not allowed.
+</SymbolCard>
+
+A firewall is like a **security guard at the gate**: it checks everyone coming in and going out, and only lets in people who are on the allowed list. That's why its symbol is a **wall**.
+
+**Characteristics of a firewall:**
+
+- Sits **between** your safe network and the internet
+- Checks all data **coming in and going out**
+- Follows **rules**: allow this, block that
+- Blocks **hackers, viruses and unwanted traffic**
+- Can be a **hardware box** or **software** (like Windows Firewall on your PC)
+- Remembers your outgoing requests, so the replies are allowed back in
+- Modern, more advanced firewalls are called **next-generation firewalls (NGFW)**: they can also recognise apps (like Facebook or YouTube), stop attacks and detect viruses
+
+## Quick summary
+
+<SymbolLegend />
+
+| Device | Simple meaning |
+|---|---|
+| **Network** | Things connected to share something |
+| **Client** | Asks for data |
+| **Server** | Gives data |
+| **Switch** | Connects devices inside one network |
+| **Router** | Connects different networks |
+| **Firewall** | Guards the network and blocks bad traffic |
+
+<DeepDive title="Deep dive: for the exam">
+
+- **Hosts / end devices**: clients and servers (they create or use the data). **Intermediary devices**: switches, routers, firewalls (they move or protect the data).
+- A router separates **broadcast domains**; each switch port is its own **collision domain**.
+- **Server** is a *role*, not a type of hardware: your laptop is a server the moment it shares a folder.
+- A router with an access list (ACL) can filter traffic, but it is not a full firewall: a **stateful firewall** tracks entire connections, and a **next-generation firewall (NGFW)** can also recognise applications and malware.
+- Other symbols you'll meet later: **Layer 3 switch**, **wireless access point**, **hub** (old, sends data to everyone), and the zig-zag line for a **serial WAN link**.
+
+</DeepDive>
+
+<Quiz
+  slug="ccna-introduction"
+  questions={[
+    { q: 'What is a computer network?', options: ['One computer with a lot of storage', 'Two or more devices connected to share data', 'Only the internet', 'A type of cable'], answer: 1, why: 'A computer network is two or more connected devices that share data.' },
+    { q: 'You open a website on your phone. Your phone is the…', options: ['Server', 'Router', 'Client', 'Firewall'], answer: 2, why: 'The device that asks for something is the client.' },
+    { q: 'Which device connects devices inside the same network using MAC addresses?', options: ['Router', 'Switch', 'Firewall', 'Server'], answer: 1, why: 'A switch connects devices in one LAN and uses MAC addresses.' },
+    { q: 'Which device connects different networks and uses IP addresses?', options: ['Switch', 'Client', 'Router', 'Server'], answer: 2, why: 'A router connects networks together and chooses the path using IP addresses.' },
+    { q: 'Which device is drawn as a brick wall?', options: ['Firewall', 'Router', 'Switch', 'Server'], answer: 0, why: 'A firewall blocks unwanted traffic, like a wall.' },
+    { q: 'What does a cloud symbol usually mean on a network diagram?', options: ['A server', 'The internet or a big network not drawn in detail', 'A wireless link', 'A firewall'], answer: 1, why: 'The cloud stands for a network we don’t draw inside, usually the internet.' },
+    { q: 'Your company wants to buy hardware to connect 30 PCs in one department. Which device is appropriate?', options: ['A router', 'A firewall', 'A switch', 'A server'], answer: 2, why: 'A switch connects many devices inside the same LAN, and switches come with 24 or 48 ports. A router connects different networks.' },
+    { q: 'You received a video from your friend’s iPhone using AirDrop. What was their iPhone acting as in this transfer?', options: ['A client', 'A server', 'A router', 'A Local Area Network'], answer: 1, why: 'The device that provides the data is acting as the server. "Server" is a role, not a type of hardware: any device can be one.' },
+    { q: 'Your company wants to buy network hardware to connect its separate networks together. Which device is appropriate?', options: ['A firewall', 'A host', 'A LAN', 'A router'], answer: 3, why: 'A router connects different networks and forwards data between them using IP addresses.' },
+    { q: 'Your company wants to replace a firewall it has used for several years with one that has more advanced features. What kind of firewall should they buy?', options: ['A host-based firewall', 'A next-level firewall', 'A next-generation firewall (NGFW)', 'A top-layer firewall'], answer: 2, why: 'A next-generation firewall adds advanced features such as application awareness, intrusion prevention and malware filtering. "Next-level" and "top-layer" firewalls don’t exist, and a host-based firewall protects only one computer.' },
+  ]}
+/>

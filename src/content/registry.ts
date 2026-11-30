@@ -1,7 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import {
   ArrowLeftRight, Binary, Boxes, Database, Earth, Gauge, Globe, Handshake, Inbox, Layers, Network,
-  Route, Router, Share2, Split, Triangle, TrendingUp, Workflow, Zap, type LucideIcon,
+  MonitorSmartphone, Route, Router, Share2, Split, Triangle, TrendingUp, Workflow, Zap, type LucideIcon,
 } from 'lucide-react'
 
 export type CourseId = 'networks' | 'system-design' | 'ccna'
@@ -59,7 +59,9 @@ const SYSTEM_DESIGN: Def[] = [
 
 // CCNA lessons live at src/content/ccna/<slug>/lesson.mdx. Slugs MUST start with `ccna-`:
 // progress is tracked by slug alone, so e.g. `osi-model` would clash with the Networks lesson.
-const CCNA: Def[] = []
+const CCNA: Def[] = [
+  { slug: 'ccna-introduction', title: 'Introduction to Networks', short: 'What a network is, client and server, and how routers, switches and firewalls work, with their symbols.', level: 'Beginner', minutes: 10, icon: MonitorSmartphone, color: '#10b981' },
+]
 
 // Vite needs statically analysable import paths, so collect every lesson.mdx with a glob.
 const modules = import.meta.glob<{ default: ComponentType }>('./*/*/lesson.mdx')
