@@ -1,0 +1,199 @@
+import { CableChooser, CablePinout, FiberModes, SwitchPanel } from '@/components/lessons/ccna/interfaces-cables/Cables'
+import { Callout } from '@/components/shared/lesson/Callout'
+import { DeepDive } from '@/components/shared/lesson/DeepDive'
+import { Quiz } from '@/components/shared/lesson/Quiz'
+
+In the last lesson you met the devices: PCs, switches, routers and firewalls. Now let's see **how they physically connect**: the ports on each device (**interfaces**) and the wires between them (**cables**).
+
+## What is an interface?
+
+An **interface** is a port on a network device where you plug in a cable. On Cisco devices we nearly always say "interface", not "port".
+
+Each interface has a **name**, so you can tell the device which one to configure. The name says the **type (speed)** and **where** the port is:
+
+| Name | Short form | Speed |
+|---|---|---|
+| **Ethernet** | `E0/0` | 10 Mbps |
+| **FastEthernet** | `F0/1` or `Fa0/1` | 100 Mbps |
+| **GigabitEthernet** | `G0/0/1` or `Gi0/0/1` | 1 Gbps (1000 Mbps) |
+| **TenGigabitEthernet** | `Te1/1/1` | 10 Gbps |
+
+Here is the front of a small switch. **Click a port** to see its name and what it is for:
+
+<SwitchPanel />
+
+<Callout type="tip" title="Name ≠ actual speed">
+The name tells you the **fastest** speed the port supports. A `GigabitEthernet` port connected to an old 100 Mbps PC will run at 100 Mbps. Ports agree on speed and duplex automatically, which is called **autonegotiation**.
+</Callout>
+
+## Ethernet standards
+
+Almost every wired LAN uses **Ethernet**, defined by the IEEE in the **802.3** family of standards. Each standard has a short name like `1000BASE-T`:
+
+- **1000** = speed in Mbps
+- **BASE** = baseband (one signal on the wire)
+- **T** = twisted-pair copper. Letters like **SX, LX, LR** mean **fiber**.
+
+| Speed | Common name | Standard name | Cable |
+|---|---|---|---|
+| 10 Mbps | Ethernet | 10BASE-T | Copper (UTP) |
+| 100 Mbps | Fast Ethernet | 100BASE-T | Copper (UTP) |
+| 1 Gbps | Gigabit Ethernet | 1000BASE-T / 1000BASE-LX | Copper or fiber |
+| 10 Gbps | 10 Gig Ethernet | 10GBASE-T / 10GBASE-SR | Copper or fiber |
+
+## Copper cables (UTP)
+
+The most common LAN cable is **UTP**: **U**nshielded **T**wisted **P**air.
+
+- Inside are **8 copper wires** in **4 pairs**, each pair twisted together.
+- The twists cancel out electrical noise (called **EMI**, electromagnetic interference) and crosstalk from the other pairs.
+- The plug on the end is an **RJ45** connector.
+- Maximum length: **100 metres** per cable.
+- Comes in categories: **Cat5e** (1 Gbps), **Cat6** (1 Gbps, 10 Gbps on short runs), **Cat6a** (10 Gbps over 100 m).
+
+<Callout type="analogy">
+Twisting the pair is like two people walking together through a noisy crowd. Any noise hits **both** of them equally, so the receiver can compare the two wires and cancel the noise out.
+</Callout>
+
+### Straight-through and crossover cables
+
+Each device **sends** on one pair of wires and **listens** on another. Which pins it uses depends on the device:
+
+- **PCs, servers, routers, firewalls** send on pins **1 and 2** and listen on **3 and 6**.
+- **Switches** (and old hubs) do the opposite: send on **3 and 6**, listen on **1 and 2**.
+
+The sender's wires must reach the listener's pins. Flip between the two cable types:
+
+<CablePinout />
+
+So the rule is simple:
+
+- **Different** kinds of device (PC ↔ switch, router ↔ switch) → **straight-through** cable.
+- **Same** kind of device (PC ↔ PC, switch ↔ switch, router ↔ router) → **crossover** cable.
+- **PC ↔ router** is the one surprise: both send on pins 1 and 2, so it needs a **crossover**.
+
+Try it:
+
+<CableChooser />
+
+<Callout type="info" title="Auto MDI-X">
+Almost all modern ports support **Auto MDI-X**: the port senses which pins the other end is using and swaps its own send and listen pins if needed. So in real life a straight-through cable usually works everywhere. For the exam, you still need to know which cable is *correct*.
+</Callout>
+
+## Fiber-optic cables
+
+A fiber cable sends data as **pulses of light** through a thin strand of glass instead of electricity through copper.
+
+<FiberModes />
+
+A fiber cable has these layers, from the inside out:
+
+1. **Core**: the glass the light travels through
+2. **Cladding**: reflects the light back into the core
+3. **Buffer**: protects the glass
+4. **Jacket**: the outer cover
+
+Fiber always uses **two strands**: one to send, one to receive. Switch fiber ports are usually **SFP slots**: you slide in a small **transceiver** module that matches your fiber type, then plug the fiber into it with an **LC** or **SC** connector.
+
+| | Multimode (MMF) | Single-mode (SMF) |
+|---|---|---|
+| Core size | Wider (50 or 62.5 µm) | Very thin (about 9 µm) |
+| Light source | LED or cheap laser | Laser |
+| Distance | Short: up to a few hundred metres | Long: many kilometres |
+| Cost | Cheaper | More expensive transceivers |
+| Typical use | Inside a building or campus | Between buildings, cities |
+
+## Copper vs fiber
+
+| | Copper (UTP) | Fiber |
+|---|---|---|
+| Signal | Electricity | Light |
+| Max distance | 100 m | Hundreds of metres to many km |
+| Affected by EMI (noise) | Yes | **No** |
+| Cost | Cheap | Higher |
+| Easy to tap / eavesdrop | Easier | Very hard (more secure) |
+| Typical use | PCs, phones, printers to the switch | Switch-to-switch uplinks, long links |
+
+<Callout type="tip" title="Choosing a cable in one line">
+Short and cheap → **copper**. Long distance, electrical noise, or security → **fiber**. Very long → **single-mode fiber**.
+</Callout>
+
+## Shared media and point-to-point
+
+How many devices share the same wire also matters:
+
+- **Point-to-point**: exactly **two** devices on a link, like a PC and a switch port. Each can send and receive **at the same time**: this is **full duplex**. No collisions can happen.
+- **Shared media**: many devices on the **same** wire or medium, like old **hubs** or **Wi-Fi**. Only one can talk at a time: this is **half duplex**. If two talk at once, their signals crash: a **collision**.
+
+On shared wired Ethernet, devices use **CSMA/CD** (Carrier Sense Multiple Access with Collision Detection):
+
+1. **Listen** first: is anyone talking?
+2. If the wire is quiet, **send**.
+3. If a **collision** happens, stop, send a **jam signal**, wait a **random** time, then try again.
+
+<Callout type="analogy">
+Half duplex is a **walkie-talkie**: only one person speaks at a time. Full duplex is a **phone call**: both people can speak and hear at the same time.
+</Callout>
+
+Modern networks use **switches**, where every link is point-to-point and full duplex, so collisions are a thing of the past, unless something is misconfigured.
+
+## Interface and cable problems
+
+When a link is slow or drops data, the cause is usually one of these. You can see the counters with the command `show interfaces`.
+
+| Problem | What it means | Likely cause |
+|---|---|---|
+| **Speed mismatch** | Ends set to different speeds | Link usually goes **down** |
+| **Duplex mismatch** | One end full, the other half duplex | Link stays **up** but is slow; the half side sees **late collisions** |
+| **Collisions** | Two devices sent at once | Normal in half duplex; a problem on full duplex links |
+| **Late collisions** | Collision after the first 64 bytes | **Duplex mismatch**, or a cable that is too long |
+| **Runts** | Frames smaller than 64 bytes | Collisions, bad NIC |
+| **Giants** | Frames larger than 1518 bytes | Bad NIC or wrong MTU settings |
+| **CRC errors** | The frame arrived damaged | Bad or broken cable, noise (EMI), cable too long |
+
+<Callout type="warn" title="Duplex mismatch is sneaky">
+If you set one side to **full duplex** by hand and leave the other on **auto**, autonegotiation fails and the auto side falls back to **half duplex**. The link looks fine ("up/up") but is slow and full of errors. Best practice: leave **both** ends on auto, or set **both** by hand.
+</Callout>
+
+## Quick summary
+
+| Term | Simple meaning |
+|---|---|
+| **Interface** | A port on a network device, e.g. `GigabitEthernet0/0/1` |
+| **UTP** | Copper cable with 4 twisted pairs and RJ45 plugs, max 100 m |
+| **Straight-through** | Connects **different** devices (PC ↔ switch) |
+| **Crossover** | Connects **same** devices (switch ↔ switch, PC ↔ router) |
+| **Multimode fiber** | Wide core, shorter distances, cheaper |
+| **Single-mode fiber** | Thin core, long distances, laser |
+| **Full duplex** | Send and receive at the same time, no collisions |
+| **Half duplex** | One at a time, collisions possible (CSMA/CD) |
+
+<DeepDive title="Deep dive: for the exam">
+
+- **MDI vs MDI-X**: PCs, routers and servers are **MDI** (send on 1,2). Switches and hubs are **MDI-X** (send on 3,6). Same type at both ends needs a crossover.
+- **T568A vs T568B** are the two wiring colour orders for RJ45. Same standard at both ends = straight-through; T568A at one end and T568B at the other = crossover.
+- **1000BASE-T and faster use all 4 pairs** (pins 1,2,3,4,5,6,7,8), and each pair sends and receives at the same time. 10 and 100 Mbps use only 2 pairs.
+- Common fiber standards: **1000BASE-SX** (multimode, short), **1000BASE-LX** (single- or multimode, long), **10GBASE-SR** (multimode), **10GBASE-LR** (single-mode, 10 km).
+- **STP** (shielded twisted pair) has a metal foil around the pairs for extra noise protection. Don't confuse it with Spanning Tree Protocol, which is also "STP".
+- `show interfaces` status lines: **up/up** = working; **down/down** = cable or physical problem; **administratively down/down** = someone typed `shutdown`; **up/down** = Layer 1 fine, Layer 2 problem.
+- Interface speed and duplex are set with `speed 100` and `duplex full` in interface configuration mode, or `speed auto` / `duplex auto`. If speed is set by hand and duplex is on auto, a Cisco switch picks half duplex for 10/100 Mbps and full duplex for 1 Gbps.
+
+</DeepDive>
+
+<Quiz
+  slug="ccna-interfaces-cables"
+  questions={[
+    { q: 'What is the maximum length of a single UTP Ethernet cable?', options: ['10 metres', '100 metres', '500 metres', '2 kilometres'], answer: 1, why: 'Copper UTP Ethernet (10BASE-T up to 10GBASE-T) is limited to 100 metres per cable.' },
+    { q: 'Which cable is correct between a PC and a switch?', options: ['Crossover', 'Straight-through', 'Rollover', 'Fiber only'], answer: 1, why: 'A PC sends on pins 1 and 2 and a switch listens on 1 and 2, so straight wires work. Different kinds of device → straight-through.' },
+    { q: 'Which cable is correct between two switches (without Auto MDI-X)?', options: ['Straight-through', 'Crossover', 'Console cable', 'Coaxial'], answer: 1, why: 'Both switches send on pins 3 and 6, so the wires must cross. Same kind of device → crossover.' },
+    { q: 'Which cable is correct between a PC and a router’s Ethernet port?', options: ['Straight-through', 'Crossover', 'Rollover', 'Any, no difference'], answer: 1, why: 'Both a PC and a router send on pins 1 and 2, so they need a crossover cable.' },
+    { q: 'Which feature lets a port work with either a straight-through or a crossover cable?', options: ['CSMA/CD', 'Autonegotiation of speed', 'Auto MDI-X', 'Full duplex'], answer: 2, why: 'Auto MDI-X detects the other end’s pins and swaps send/receive if needed.' },
+    { q: 'You need to connect two buildings 8 km apart. Which cable should you use?', options: ['Cat6 UTP', 'Multimode fiber', 'Single-mode fiber', 'Cat5e UTP'], answer: 2, why: 'Single-mode fiber has a thin core and uses a laser, so it carries signals many kilometres. Multimode is for shorter runs and UTP is limited to 100 m.' },
+    { q: 'What is the main advantage of multimode fiber compared to single-mode fiber?', options: ['Longer distance', 'Cheaper transceivers', 'Thinner core', 'Immune to EMI while single-mode is not'], answer: 1, why: 'Multimode uses cheaper light sources and transceivers, but it only reaches shorter distances. Both fiber types are immune to EMI.' },
+    { q: 'A cable runs next to large electric motors in a factory, causing errors. What is the best fix?', options: ['Use a longer UTP cable', 'Use fiber-optic cable', 'Use half duplex', 'Use a crossover cable'], answer: 1, why: 'Fiber carries light, not electricity, so it is not affected by electromagnetic interference (EMI).' },
+    { q: 'Which statement about full duplex is true?', options: ['Only one device can send at a time', 'It uses CSMA/CD to avoid collisions', 'Devices send and receive at the same time, and there are no collisions', 'It is used on hubs'], answer: 2, why: 'Full duplex works on point-to-point links: both ends send and receive simultaneously, so collisions cannot happen and CSMA/CD is not needed.' },
+    { q: 'A link is up but very slow, and one side shows many late collisions. What is the most likely cause?', options: ['Speed mismatch', 'Duplex mismatch', 'Wrong VLAN', 'The cable is unplugged'], answer: 1, why: 'A duplex mismatch keeps the link up, but the half-duplex side sees late collisions and performance drops. A speed mismatch usually brings the link down.' },
+    { q: 'Which interface counter usually points to a damaged cable or electrical noise?', options: ['CRC errors', 'Giants', 'Input packets', 'Output drops'], answer: 0, why: 'CRC errors mean frames arrived corrupted, typically from a bad cable, interference, or a cable that is too long.' },
+    { q: 'What does the interface name GigabitEthernet1/0/3 tell you?', options: ['A 10 Gbps port, number 3', 'A 1 Gbps port: switch 1, module 0, port 3', 'A fiber-only port', 'VLAN 3 on switch 1'], answer: 1, why: 'The type gives the max speed (1 Gbps), and the numbers are switch/module/port.' },
+  ]}
+/>
