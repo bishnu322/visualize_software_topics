@@ -2,6 +2,9 @@ import { SwitchPanel } from '@/components/lessons/ccna/interfaces-cables/SwitchP
 import { CablePinout } from '@/components/lessons/ccna/interfaces-cables/CablePinout'
 import { CableChooser } from '@/components/lessons/ccna/interfaces-cables/CableChooser'
 import { FiberModes } from '@/components/lessons/ccna/interfaces-cables/FiberModes'
+import { BitsBytes } from '@/components/lessons/ccna/interfaces-cables/BitsBytes'
+import { StandardName } from '@/components/lessons/ccna/interfaces-cables/StandardName'
+import { FiberCrossSection } from '@/components/lessons/ccna/interfaces-cables/FiberCrossSection'
 import { Callout } from '@/components/shared/lesson/Callout'
 import { DeepDive } from '@/components/shared/lesson/DeepDive'
 import { Quiz } from '@/components/shared/lesson/Quiz'
@@ -11,6 +14,8 @@ In the last lesson you met the devices: PCs, switches, routers and firewalls. No
 ## What is an interface?
 
 An **interface** is a port on a network device where you plug in a cable. On Cisco devices we nearly always say "interface", not "port".
+
+The normal copper network port is called **RJ45**, short for **Registered Jack 45**. Fiber ports are usually **SFP** slots, which you will meet later in this lesson.
 
 Each interface has a **name**, so you can tell the device which one to configure. The name says the **type (speed)** and **where** the port is:
 
@@ -29,20 +34,57 @@ Here is the front of a small switch. **Click a port** to see its name and what i
 The name tells you the **fastest** speed the port supports. A `GigabitEthernet` port connected to an old 100 Mbps PC will run at 100 Mbps. Ports agree on speed and duplex automatically, which is called **autonegotiation**.
 </Callout>
 
+## Why do we need standards?
+
+A Cisco switch, a Dell laptop and an HP printer are built by different companies, yet they plug together and just work. That only happens because they all follow the same **protocols / standards**: agreed rules for the cable, the connector, the voltages, the speed and the format of the data.
+
+<Callout type="analogy">
+A standard is like a shared language. Two people can only talk if they both speak it. Two network devices can only talk if they both follow the same standard.
+</Callout>
+
+**Ethernet** is a **collection of network protocols / standards** for wired LANs. It was first defined by the **IEEE** in the **802.3** standard in **1983**, and every newer, faster version is an addition to the 802.3 family.
+
+- **IEEE** = **I**nstitute of **E**lectrical and **E**lectronics **E**ngineers (say "I-triple-E").
+
+## Bits and bytes
+
+Before comparing speeds, get the units right:
+
+- A **bit** is a single **0** or **1**.
+- **8 bits = 1 byte**.
+- Network **speed** is measured in **bits per second** (Kbps, Mbps, Gbps), **not** bytes per second.
+
+| Unit | Short | Equals |
+|---|---|---|
+| 1 kilobit | Kb | 1,000 bits |
+| 1 megabit | Mb | 1,000,000 bits |
+| 1 gigabit | Gb | 1,000,000,000 bits |
+| 1 terabit | Tb | 1,000,000,000,000 bits |
+
+<BitsBytes />
+
+<Callout type="tip" title="Small b vs big B">
+**b** = bit, **B** = byte. `100 Mbps` is a link speed; `100 MB` is a file size. To turn Mbps into MB/s, divide by 8.
+</Callout>
+
 ## Ethernet standards
 
-Almost every wired LAN uses **Ethernet**, defined by the IEEE in the **802.3** family of standards. Each standard has a short name like `1000BASE-T`:
+Each Ethernet standard has an IEEE number (like `802.3ab`) and an informal name (like `1000BASE-T`). The informal name tells you a lot:
 
-- **1000** = speed in Mbps
-- **BASE** = baseband (one signal on the wire)
-- **T** = twisted-pair copper. Letters like **SX, LX, LR** mean **fiber**.
+- **1000** = speed in Mbps (`10G` = 10 Gbps)
+- **BASE** = **baseband** signalling (one signal on the wire)
+- **T** = **twisted pair** copper. Letters like **SX, LX, SR, LR, ER** mean **fiber**.
 
-| Speed | Common name | Standard name | Cable |
-|---|---|---|---|
-| 10 Mbps | Ethernet | 10BASE-T | Copper (UTP) |
-| 100 Mbps | Fast Ethernet | 100BASE-T | Copper (UTP) |
-| 1 Gbps | Gigabit Ethernet | 1000BASE-T / 1000BASE-LX | Copper or fiber |
-| 10 Gbps | 10 Gig Ethernet | 10GBASE-T / 10GBASE-SR | Copper or fiber |
+<StandardName />
+
+### Copper Ethernet standards
+
+| Speed | Common name | IEEE standard | Informal name | Max length |
+|---|---|---|---|---|
+| 10 Mbps | Ethernet | 802.3i | 10BASE-T | 100 m |
+| 100 Mbps | Fast Ethernet | 802.3u | 100BASE-T | 100 m |
+| 1 Gbps | Gigabit Ethernet | 802.3ab | 1000BASE-T | 100 m |
+| 10 Gbps | 10 Gig Ethernet | 802.3an | 10GBASE-T | 100 m |
 
 ## Copper cables (UTP)
 
@@ -58,14 +100,25 @@ The most common LAN cable is **UTP**: **U**nshielded **T**wisted **P**air.
 Twisting the pair is like two people walking together through a noisy crowd. Any noise hits **both** of them equally, so the receiver can compare the two wires and cancel the noise out.
 </Callout>
 
+Not every standard uses all the wires:
+
+| Standard | Pairs used | Wires used |
+|---|---|---|
+| 10BASE-T, 100BASE-T | 2 pairs | 4 wires (pins 1, 2, 3, 6) |
+| 1000BASE-T, 10GBASE-T | 4 pairs | all 8 wires |
+
 ### Straight-through and crossover cables
 
-Each device **sends** on one pair of wires and **listens** on another. Which pins it uses depends on the device:
+Each device **transmits (Tx)** on one pair of wires and **receives (Rx)** on another. With 10/100 Mbps, both happen at the same time, so the link is **full duplex**. Which pins a device uses depends on its type:
 
-- **PCs, servers, routers, firewalls** send on pins **1 and 2** and listen on **3 and 6**.
-- **Switches** (and old hubs) do the opposite: send on **3 and 6**, listen on **1 and 2**.
+| Device type | Transmit (Tx) pins | Receive (Rx) pins |
+|---|---|---|
+| Router | 1 and 2 | 3 and 6 |
+| Firewall | 1 and 2 | 3 and 6 |
+| PC / server | 1 and 2 | 3 and 6 |
+| **Switch** | **3 and 6** | **1 and 2** |
 
-The sender's wires must reach the listener's pins. Flip between the two cable types:
+The sender's wires must reach the listener's pins. Flip between the cable types, and see how Gigabit uses all 4 pairs:
 
 <CablePinout />
 
@@ -87,16 +140,22 @@ Almost all modern ports support **Auto MDI-X**: the port senses which pins the o
 
 A fiber cable sends data as **pulses of light** through a thin strand of glass instead of electricity through copper.
 
-<FiberModes />
+To connect fiber to a switch you use an **SFP transceiver** (**S**mall **F**orm-factor **P**luggable): a small module you slide into the switch's SFP slot. It matches your fiber type and turns electrical signals into light. The fiber plugs into it with an **LC** or **SC** connector.
+
+<FiberCrossSection />
 
 A fiber cable has these layers, from the inside out:
 
-1. **Core**: the glass the light travels through
+1. **Core**: the fiber glass itself, where the light travels
 2. **Cladding**: reflects the light back into the core
-3. **Buffer**: protects the glass
-4. **Jacket**: the outer cover
+3. **Buffer**: a protective coating around the glass
+4. **Jacket**: the outer cover of the cable
 
-Fiber always uses **two strands**: one to send, one to receive. Switch fiber ports are usually **SFP slots**: you slide in a small **transceiver** module that matches your fiber type, then plug the fiber into it with an **LC** or **SC** connector.
+Fiber always uses **two strands**: the **Tx** of one end connects to the **Rx** of the other, so both ends can send at once.
+
+There are two kinds of fiber. Compare how light travels in each:
+
+<FiberModes />
 
 | | Multimode (MMF) | Single-mode (SMF) |
 |---|---|---|
@@ -106,6 +165,19 @@ Fiber always uses **two strands**: one to send, one to receive. Switch fiber por
 | Cost | Cheaper | More expensive transceivers |
 | Typical use | Inside a building or campus | Between buildings, cities |
 
+In short: **multimode** allows longer cables than UTP but shorter than single-mode, and is cheaper. **Single-mode** allows longer cables than both UTP and multimode, but is more expensive.
+
+### Fiber Ethernet standards
+
+| Informal name | IEEE standard | Speed | Cable type | Max length |
+|---|---|---|---|---|
+| 1000BASE-LX | 802.3z | 1 Gbps | Multimode or single-mode | 550 m (MMF) / 5 km (SMF) |
+| 10GBASE-SR | 802.3ae | 10 Gbps | Multimode | 400 m |
+| 10GBASE-LR | 802.3ae | 10 Gbps | Single-mode | 10 km |
+| 10GBASE-ER | 802.3ae | 10 Gbps | Single-mode | 30 km |
+
+The letters help you remember: **SR** = Short Range, **LR** = Long Range, **ER** = Extended Range.
+
 ## Copper vs fiber
 
 | | Copper (UTP) | Fiber |
@@ -113,8 +185,9 @@ Fiber always uses **two strands**: one to send, one to receive. Switch fiber por
 | Signal | Electricity | Light |
 | Max distance | 100 m | Hundreds of metres to many km |
 | Affected by EMI (noise) | Yes | **No** |
-| Cost | Cheap | Higher |
-| Easy to tap / eavesdrop | Easier | Very hard (more secure) |
+| Cable cost | Cheap | Higher |
+| Port cost | RJ45 ports are cheap | SFP ports and transceivers cost more |
+| Signal leakage | Emits a faint signal outside the cable that can be copied (security risk) | Emits no signal outside the cable (no such risk) |
 | Typical use | PCs, phones, printers to the switch | Switch-to-switch uplinks, long links |
 
 <Callout type="tip" title="Choosing a cable in one line">
@@ -163,6 +236,10 @@ If you set one side to **full duplex** by hand and leave the other on **auto**, 
 | Term | Simple meaning |
 |---|---|
 | **Interface** | A port on a network device, e.g. `GigabitEthernet0/0/1` |
+| **RJ45** | Registered Jack 45, the copper Ethernet connector |
+| **Bit / byte** | A bit is 0 or 1; 8 bits = 1 byte. Speed is in bits per second |
+| **IEEE 802.3** | The Ethernet family of standards (since 1983) |
+| **SFP** | Small Form-factor Pluggable transceiver, mostly for fiber |
 | **UTP** | Copper cable with 4 twisted pairs and RJ45 plugs, max 100 m |
 | **Straight-through** | Connects **different** devices (PC ↔ switch) |
 | **Crossover** | Connects **same** devices (switch ↔ switch, PC ↔ router) |
@@ -197,6 +274,12 @@ If you set one side to **full duplex** by hand and leave the other on **auto**, 
     { q: 'Which statement about full duplex is true?', options: ['Only one device can send at a time', 'It uses CSMA/CD to avoid collisions', 'Devices send and receive at the same time, and there are no collisions', 'It is used on hubs'], answer: 2, why: 'Full duplex works on point-to-point links: both ends send and receive simultaneously, so collisions cannot happen and CSMA/CD is not needed.' },
     { q: 'A link is up but very slow, and one side shows many late collisions. What is the most likely cause?', options: ['Speed mismatch', 'Duplex mismatch', 'Wrong VLAN', 'The cable is unplugged'], answer: 1, why: 'A duplex mismatch keeps the link up, but the half-duplex side sees late collisions and performance drops. A speed mismatch usually brings the link down.' },
     { q: 'Which interface counter usually points to a damaged cable or electrical noise?', options: ['CRC errors', 'Giants', 'Input packets', 'Output drops'], answer: 0, why: 'CRC errors mean frames arrived corrupted, typically from a bad cable, interference, or a cable that is too long.' },
+    { q: 'How many bits are in one byte?', options: ['4', '8', '10', '1,000'], answer: 1, why: '8 bits = 1 byte. Link speeds are measured in bits per second, file sizes in bytes.' },
+    { q: 'About how fast can a 100 Mbps link download a file, in megabytes per second?', options: ['100 MB/s', '50 MB/s', '12.5 MB/s', '800 MB/s'], answer: 2, why: '100 megabits ÷ 8 = 12.5 megabytes per second.' },
+    { q: 'Which IEEE standard defines 1000BASE-T (Gigabit Ethernet over copper)?', options: ['802.3i', '802.3u', '802.3ab', '802.3an'], answer: 2, why: '802.3i = 10BASE-T, 802.3u = 100BASE-T, 802.3ab = 1000BASE-T, 802.3an = 10GBASE-T.' },
+    { q: 'How many pairs of wires does 1000BASE-T use?', options: ['1 pair', '2 pairs', '3 pairs', '4 pairs'], answer: 3, why: '10BASE-T and 100BASE-T use 2 pairs (4 wires); 1000BASE-T and 10GBASE-T use all 4 pairs (8 wires).' },
+    { q: 'Which cable type and maximum length match 10GBASE-LR?', options: ['Multimode, 400 m', 'Single-mode, 10 km', 'UTP, 100 m', 'Single-mode, 30 km'], answer: 1, why: 'LR = Long Range: single-mode fiber up to 10 km. SR is multimode (400 m), ER is single-mode (30 km).' },
+    { q: 'What does SFP stand for?', options: ['Shielded Fiber Port', 'Small Form-factor Pluggable', 'Single Fiber Path', 'Switch Fiber Protocol'], answer: 1, why: 'An SFP (Small Form-factor Pluggable) is a transceiver module that slides into a switch slot, usually for fiber.' },
     { q: 'What does the interface name GigabitEthernet1/0/3 tell you?', options: ['A 10 Gbps port, number 3', 'A 1 Gbps port: switch 1, module 0, port 3', 'A fiber-only port', 'VLAN 3 on switch 1'], answer: 1, why: 'The type gives the max speed (1 Gbps), and the numbers are switch/module/port.' },
   ]}
 />

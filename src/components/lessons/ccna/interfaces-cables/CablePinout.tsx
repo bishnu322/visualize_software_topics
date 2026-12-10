@@ -13,25 +13,30 @@ const T568B: Wire[] = [
   { color: 'brown', striped: true }, { color: 'brown', striped: false },
 ]
 // 10/100 Mbps Ethernet only uses pins 1, 2 (one pair) and 3, 6 (another pair).
-const USED = new Set([1, 2, 3, 6])
+const USED_10_100 = new Set([1, 2, 3, 6])
+// 1000BASE-T and 10GBASE-T use all 4 pairs, each in both directions at once.
+const USED_ALL = new Set([1, 2, 3, 4, 5, 6, 7, 8])
 const CROSS: Record<number, number> = { 1: 3, 2: 6, 3: 1, 6: 2 }
 
 export function CablePinout() {
-  const [mode, setMode] = useState<'straight' | 'cross'>('straight')
+  const [mode, setMode] = useState<'straight' | 'cross' | 'gig'>('straight')
   const pinY = (p: number) => 40 + (p - 1) * 32
   const L = 150
   const R = 470
-  const rightDevice = mode === 'straight' ? 'Switch' : 'PC 2'
+  const gig = mode === 'gig'
+  const USED = gig ? USED_ALL : USED_10_100
+  const rightDevice = mode === 'cross' ? 'PC 2' : 'Switch'
   // Which pins each end transmits on.
   const txLeft = new Set([1, 2])
   const txRight = mode === 'straight' ? new Set([3, 6]) : new Set([1, 2])
 
-  const label = (p: number, tx: Set<number>) => (USED.has(p) ? (tx.has(p) ? 'TX' : 'RX') : '')
+  const label = (p: number, tx: Set<number>) => (gig ? 'TX/RX' : USED.has(p) ? (tx.has(p) ? 'TX' : 'RX') : '')
+  const labelClass = (t: string) => (t === 'TX' ? 'fill-rose-500' : t === 'RX' ? 'fill-sky-500' : 'fill-violet-500')
 
   return (
-    <VizFrame title="Inside an Ethernet cable (10/100 Mbps)" hint="Switch the cable type">
+    <VizFrame title={gig ? 'Inside an Ethernet cable (1000BASE-T / 10GBASE-T)' : 'Inside an Ethernet cable (10/100 Mbps)'} hint="Switch the cable type">
       <div className="flex justify-center border-b border-slate-200 p-3 dark:border-slate-800">
-        <Tabs value={mode} onChange={setMode} options={[{ value: 'straight', label: 'Straight-through' }, { value: 'cross', label: 'Crossover' }]} />
+        <Tabs value={mode} onChange={setMode} options={[{ value: 'straight', label: 'Straight-through' }, { value: 'cross', label: 'Crossover' }, { value: 'gig', label: '1 Gbps+ (4 pairs)' }]} />
       </div>
       <div className="overflow-x-auto px-2 pt-2">
         <svg viewBox="0 0 620 310" className="mx-auto block w-full min-w-[480px] max-w-2xl">
@@ -54,15 +59,20 @@ export function CablePinout() {
                 <text x={L - 15} y={y1 + 4.5} textAnchor="middle" className="fill-slate-700 font-mono text-[12px] dark:fill-slate-200">{p}</text>
                 <rect x={R + 4} y={y2 - 10} width={22} height={20} rx={3} className="fill-slate-200 dark:fill-slate-700" />
                 <text x={R + 15} y={y2 + 4.5} textAnchor="middle" className="fill-slate-700 font-mono text-[12px] dark:fill-slate-200">{q}</text>
-                {lt && <text x={L - 52} y={y1 + 4.5} textAnchor="middle" className={clsx('text-[12px] font-bold', lt === 'TX' ? 'fill-rose-500' : 'fill-sky-500')}>{lt}</text>}
-                {rt && <text x={R + 52} y={y2 + 4.5} textAnchor="middle" className={clsx('text-[12px] font-bold', rt === 'TX' ? 'fill-rose-500' : 'fill-sky-500')}>{rt}</text>}
+                {lt && <text x={L - 52} y={y1 + 4.5} textAnchor="middle" className={clsx('text-[12px] font-bold', labelClass(lt))}>{lt}</text>}
+                {rt && <text x={R + 52} y={y2 + 4.5} textAnchor="middle" className={clsx('text-[12px] font-bold', labelClass(rt))}>{rt}</text>}
               </g>
             )
           })}
         </svg>
       </div>
       <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-400">
-        {mode === 'straight' ? (
+        {gig ? (
+          <>
+            <b className="text-slate-900 dark:text-white">1000BASE-T and 10GBASE-T:</b> all <b>4 pairs (8 wires)</b> are used, and every pair sends <i>and</i> receives at the same time (
+            <span className="font-bold text-violet-500">TX/RX</span>). 10BASE-T and 100BASE-T only need <b>2 pairs (4 wires)</b>.
+          </>
+        ) : mode === 'straight' ? (
           <>
             <b className="text-slate-900 dark:text-white">Straight-through:</b> pin 1 goes to pin 1, pin 2 to pin 2, and so on. It works because the PC sends (<span className="font-bold text-rose-500">TX</span>) on 1 and 2, and the switch
             listens (<span className="font-bold text-sky-500">RX</span>) on 1 and 2. Use it between <b>different</b> kinds of device.
